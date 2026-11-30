@@ -98,10 +98,10 @@ describe("addNewQuote", () => {
     expect(insertOne).not.toHaveBeenCalled();
   });
 
-  it("returns a zod warning when the author name is longer than 30 characters", async () => {
+  it("returns a zod warning when the author name is longer than 50 characters", async () => {
     const result = await addNewQuote(
       { success: false },
-      formWith({ ...validFields, author: "A".repeat(31) }),
+      formWith({ ...validFields, author: "A".repeat(51) }),
     );
 
     expect(result.success).toBe(false);
@@ -109,6 +109,20 @@ describe("addNewQuote", () => {
       "Author name should be 50 characters long maximum. Please try a shorter name.",
     );
     expect(insertOne).not.toHaveBeenCalled();
+  });
+
+  it("saves a quote when the author name is exactly 50 characters", async () => {
+    const author = "A".repeat(50);
+    const result = await addNewQuote(
+      { success: false },
+      formWith({ ...validFields, author }),
+    );
+
+    expect(result).toEqual({ success: true });
+    expect(insertOne).toHaveBeenCalledTimes(1);
+
+    const saved = insertOne.mock.calls[0][0] as { author: string };
+    expect(saved.author).toBe(author);
   });
 
   it("returns a zod warning when the quote is longer than 300 characters", async () => {

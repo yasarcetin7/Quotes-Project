@@ -149,7 +149,7 @@ describe("AddNewQuotePage", () => {
     const user = userEvent.setup();
     render(<AddNewQuotePage />);
 
-    await user.type(authorField(), "A".repeat(31));
+    await user.type(authorField(), "A".repeat(51));
     await user.tab();
 
     expect((await screen.findByRole("alert")).textContent).toContain(
